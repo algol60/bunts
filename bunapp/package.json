@@ -1,0 +1,27 @@
+{
+  "name": "bunapp",
+  "version": "0.1.0",
+  "description": "Print the sum of the numbers given on the command line.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "bunapp": "src/cli.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "bun": ">=1.1.0"
+  },
+  "scripts": {
+    "start": "bun run src/cli.ts",
+    "test": "bun test",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}

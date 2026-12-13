@@ -1,0 +1,8 @@
+# Keep LF line endings in the working tree on every platform. The `bin` entry
+# point starts with `#!/usr/bin/env bun`, and a CRLF there breaks the shebang on
+# Linux and macOS. `bun publish` / `npm publish` pack files from the working
+# tree, not from git, so this matters even when publishing from Windows.
+* text=auto eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
