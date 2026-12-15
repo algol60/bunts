@@ -1,6 +1,6 @@
 # mxc-spawn
 
-Runs `opencode --standalone` inside an
+Runs `opencode --standalone` (or PowerShell, with `--shell`) inside an
 [MXC](https://github.com/microsoft/mxc) container, attached to the calling
 process's own console using the SDK's
 [spawn-with-this-process's-own-console](https://github.com/microsoft/mxc/blob/main/sdk/node/README.md#spawn-with-this-processs-own-console)
@@ -8,9 +8,24 @@ example.
 
 ```bash
 bun install
-bun run index.ts            # open opencode on the current directory
-bun run index.ts notes.txt  # open opencode on a path in the current directory
+bun run index.ts                           # open opencode on the current directory
+bun run index.ts notes.txt                 # open opencode on a path in the current directory
+bun run index.ts --ro ~/shared             # also grant ~/shared read-only
+bun run index.ts --rw ~/scratch            # also grant ~/scratch read/write
+bun run index.ts notes.txt --ro a b --rw c # each option takes multiple paths
+bun run index.ts --shell                   # open PowerShell instead of opencode
 ```
+
+`--ro` and `--rw` are multi-valued and repeatable. Relative paths are resolved
+against the current directory and are added to the launcher's default grants.
+Because yargs array options consume every following value up to the next
+option, put a positional `target` before them (as above) or separate it with
+`--`.
+
+`--shell` spawns Windows PowerShell (`powershell.exe`) instead of opencode,
+with the same console and filesystem grants. It cannot be combined with a
+target path. This is useful for inspecting the container or running commands
+inside it.
 
 ## How it works
 
@@ -18,9 +33,9 @@ bun run index.ts notes.txt  # open opencode on a path in the current directory
 const proc = await spawnWithExtendedOptions(
   { command: 'opencode --standalone', filesystem: { readwritePaths: [process.cwd()] }, ... },
   { stdio: 'inherit' },
-);
-const result = await proc.wait();
-proc.dispose();
+)
+const result = await proc.wait()
+proc.dispose()
 ```
 
 `opencode` is a full-screen console application: it reads keystrokes from stdin
@@ -41,7 +56,10 @@ contains the `opencode` launcher shim, its `.bunx` metadata file, and the real
 opencode binary. Without that grant, the shim fails to start with
 `error: could not open bin metadata file`. It also grants read/write access to
 the current directory and to opencode's config, data, state, and cache
-directories, which is where it stores sessions and settings.
+directories, which is where it stores sessions and settings. Each `--ro` path
+is added to the read-only grants and each `--rw` path to the read/write grants,
+so opencode can reach files outside the current directory when the task needs
+them.
 
 The request also sets `ui: { disable: false }`. MXC applies Win32k system-call
 lockdown by default; opencode's OpenTUI renderer extracts a native DLL that
