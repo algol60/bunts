@@ -1,0 +1,19 @@
+{
+  "name": "mxc-spawn",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "bun run index.ts",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@microsoft/mxc-sdk": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  }
+}
